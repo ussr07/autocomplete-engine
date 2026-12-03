@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autocomplete Engine</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Autocomplete Engine</h1>
+      <p class="tagline">Top-K trie vs. checking every word, measured live</p>
+    </div>
+    <div class="dataset">
+      <label for="dataset-select">Dataset</label>
+      <select id="dataset-select"></select>
+      <button id="dataset-load" class="ghost">Load</button>
+    </div>
+  </header>
+
+  <section class="stats" id="stats">
+    <div class="stat"><span class="label">Words</span><span class="value" id="s-words">–</span></div>
+    <div class="stat"><span class="label">Trie nodes</span><span class="value" id="s-nodes">–</span></div>
+    <div class="stat"><span class="label">Nodes storing top-K</span><span class="value" id="s-lists">–</span></div>
+    <div class="stat"><span class="label">Build time</span><span class="value" id="s-build">–</span></div>
+    <div class="stat"><span class="label">Trie memory</span><span class="value" id="s-mem">–</span></div>
+  </section>
+
+  <main>
+    <section class="search-card">
+      <div class="search-row">
+        <div class="search-box">
+          <input id="query" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Start typing… e.g. pro" maxlength="50" />
+          <ul id="suggestions" class="suggestions" role="listbox"></ul>
+        </div>
+        <label class="k-select">Top
+          <select id="k">
+            <option>5</option><option selected>10</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Use ↑ ↓ and Enter. Results are ranked by popularity.</p>
+    </section>
+
+    <section class="compare" id="compare-panel">
+      <div class="headline">
+        <div class="big">
+          <span class="big-value" id="h-reduction">–</span>
+          <span class="big-label">of word checks avoided</span>
+        </div>
+        <div class="big">
+          <span class="big-value" id="h-speedup">–</span>
+          <span class="big-label">faster than linear search</span>
+        </div>
+        <div class="big">
+          <span class="big-value" id="h-match">–</span>
+          <span class="big-label">all 3 methods return identical results</span>
+        </div>
+      </div>
+
+      <div class="tiers">
+        <article class="tier" data-tier="linear">
+          <h3>Linear scan <span class="tag">baseline</span></h3>
+          <p class="desc">Checks every word with startswith, then ranks matches.</p>
+          <dl></dl>
+        </article>
+        <article class="tier" data-tier="trie_collect">
+          <h3>Plain trie <span class="tag">find fast, rank slow</span></h3>
+          <p class="desc">Walks to the prefix node, then visits its whole subtree.</p>
+          <dl></dl>
+        </article>
+        <article class="tier best" data-tier="topk_trie">
+          <h3>Top-K trie <span class="tag">ours</span></h3>
+          <p class="desc">Walks to the prefix node, reads K precomputed winners.</p>
+          <dl></dl>
+        </article>
+      </div>
+      <p class="footnote">Bars use a log scale. Nodes = trie steps, Words = word records examined,
+        Comparisons = ranking comparisons; these are counted separately, never added.
+        Times are medians of uninstrumented runs.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Benchmark</h2>
+        <div class="controls">
+          <label>Queries <input id="bench-n" type="number" value="200" min="10" max="1000" /></label>
+          <button id="bench-run">Run benchmark</button>
+        </div>
+      </div>
+      <p class="muted" id="bench-status">Random real prefixes (1–6 letters, fixed seed). Every result is cross-checked.</p>
+      <div id="bench-result"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Live update</h2></div>
+      <p class="muted">Insert a new word or change a word's popularity. Only the top-K lists on that word's path are recomputed.</p>
+      <form id="word-form" class="word-form">
+        <input id="word-input" type="text" placeholder="word" maxlength="50" required />
+        <input id="freq-input" type="number" placeholder="frequency" min="0" required />
+        <button type="submit">Save</button>
+        <span id="word-status" class="muted"></span>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
