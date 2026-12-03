@@ -1,0 +1,19 @@
+# Render Blueprint: free web service.
+# Free instances have 512 MB RAM, so the cloud demo serves the 10k/100k datasets.
+# The full 1M-word benchmarks are reproduced locally (see README).
+services:
+  - type: web
+    name: autocomplete-engine
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      mkdir -p data/raw &&
+      curl -sSfL -o data/raw/en_full.txt https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_full.txt &&
+      python scripts/prepare_data.py --input data/raw/en_full.txt &&
+      rm -f data/processed/vocab_500k.tsv data/processed/vocab_1m.tsv data/processed/vocab_full.tsv
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: VOCAB_PATH
+        value: data/processed/vocab_100k.tsv
