@@ -1,5 +1,7 @@
 # Autocomplete Engine
 
+**Live demo:** https://autocomplete-engine-lzjg.onrender.com (free tier, 100k words; the first load after idle takes ~1 minute)
+
 Type a prefix and get the most popular words that start with it, ranked by frequency,
 in microseconds. The project also **proves**, with counted operations, how much work it
 avoids compared with checking every word.
